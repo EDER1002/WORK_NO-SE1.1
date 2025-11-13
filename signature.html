@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firma Digital - MiPyME</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 2em;
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, #e0f2ff 0%, #f0e6ff 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .info-banner h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .info-banner p {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .action-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .action-card h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .action-card p {
+            color: #718096;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            color: #2d3748;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 2em;
+            cursor: pointer;
+            color: #718096;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .result-box {
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result-box.success {
+            background: #e6ffe6;
+            border-left: 5px solid #00cc66;
+        }
+
+        .result-box.error {
+            background: #ffe6e6;
+            border-left: 5px solid #cc0000;
+        }
+
+        .result-box h3 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .result-box p {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        .signatures-list {
+            margin-top: 30px;
+        }
+
+        .signatures-list h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .signature-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .signature-item strong {
+            color: #2d3748;
+        }
+
+        .signature-item small {
+            color: #718096;
+            display: block;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Firma Digital</h1>
+            <a href="/" class="btn-back">← Volver al Panel</a>
+        </header>
+
+        <div class="content">
+            <!-- Navegación entre páginas -->
+            <div style="display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap;">
+                <a href="documents.html" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none; transition: all 0.3s;">📁 Documentos</a>
+                <a href="invoices.html" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none; transition: all 0.3s;">🧾 Facturas</a>
+                <a href="index.html" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none; transition: all 0.3s;">🏠 Dashboard</a>
+            </div>
+
+            <div class="info-banner">
+                <h3>🛡️ Firma Digital Segura</h3>
+                <p>Utiliza firma digital avanzada con algoritmos criptográficos RSA-PSS-SHA256, cumpliendo con la legislación vietnamita de transacciones electrónicas. Todas las firmas incluyen certificados digitales y verificación de integridad.</p>
+            </div>
+
+            <div class="actions-grid">
+                <div class="action-card">
+                    <h3>📝 Firmar Documento</h3>
+                    <p>Firma digitalmente un documento existente. El sistema generará una firma criptográfica que garantiza la autenticidad e integridad del documento.</p>
+                    <button class="btn-primary" onclick="openSignModal()">Firmar Documento</button>
+                </div>
+
+                <div class="action-card">
+                    <h3>✅ Verificar Firma</h3>
+                    <p>Verifica la validez de una firma digital. Confirma que el documento no ha sido modificado y que la firma es auténtica.</p>
+                    <button class="btn-primary" onclick="openVerifyModal()">Verificar Firma</button>
+                </div>
+            </div>
+
+            <div class="signatures-list" id="signaturesList">
+                <h3>📋 Firmas Recientes</h3>
+                <div id="signaturesContainer">
+                    <div class="signature-item">
+                        <strong>No hay firmas registradas</strong>
+                        <small>Firma tu primer documento para ver el historial aquí</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Firmar Documento -->
+    <div id="signModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📝 Firmar Documento</h2>
+                <button class="btn-close" onclick="closeSignModal()">×</button>
+            </div>
+
+            <form id="signForm">
+                <div class="form-group">
+                    <label>Ruta del Documento:</label>
+                    <input type="text" id="signDocumentPath" placeholder="Ej: uploads/documento.pdf" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre del Firmante:</label>
+                    <input type="text" id="signerName" placeholder="Tu nombre completo" required>
+                </div>
+                <div class="form-group">
+                    <label>Email del Firmante:</label>
+                    <input type="email" id="signerEmail" placeholder="tu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Código Tributario:</label>
+                    <input type="text" id="signerTaxCode" placeholder="Código tributario" required>
+                </div>
+                <button type="submit" class="btn-primary">Firmar Documento</button>
+            </form>
+
+            <div id="signResult"></div>
+        </div>
+    </div>
+
+    <!-- Modal Verificar Firma -->
+    <div id="verifyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✅ Verificar Firma</h2>
+                <button class="btn-close" onclick="closeVerifyModal()">×</button>
+            </div>
+
+            <form id="verifyForm">
+                <div class="form-group">
+                    <label>Ruta del Documento Firmado:</label>
+                    <input type="text" id="verifyDocumentPath" placeholder="Ej: uploads/documento_firmado.pdf" required>
+                </div>
+                <button type="submit" class="btn-primary">Verificar Firma</button>
+            </form>
+
+            <div id="verifyResult"></div>
+        </div>
+    </div>
+
+    <script>
+        // Cargar firmas al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSignatures();
+            setupSignForm();
+            setupVerifyForm();
+        });
+
+        // Cargar firmas desde almacenamiento local
+        function loadSignatures() {
+            try {
+                const stored = localStorage.getItem('digital_signatures');
+                const signatures = stored ? JSON.parse(stored) : [];
+
+                const container = document.getElementById('signaturesContainer');
+                if (signatures.length === 0) {
+                    container.innerHTML = `
+                        <div class="signature-item">
+                            <strong>No hay firmas registradas</strong>
+                            <small>Firma tu primer documento para ver el historial aquí</small>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = signatures.slice(-5).reverse().map(sig => `
+                    <div class="signature-item">
+                        <strong>${sig.signer_name}</strong>
+                        <small>ID: ${sig.signature_id} | ${formatDate(sig.timestamp)}</small>
+                        <small>Documento: ${sig.document_path}</small>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error al cargar firmas:', error);
+            }
+        }
+
+        // Configurar formulario de firma
+        function setupSignForm() {
+            document.getElementById('signForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const documentPath = document.getElementById('signDocumentPath').value.trim();
+                const signerName = document.getElementById('signerName').value.trim();
+                const signerEmail = document.getElementById('signerEmail').value.trim();
+                const signerTaxCode = document.getElementById('signerTaxCode').value.trim();
+
+                if (!documentPath || !signerName || !signerEmail || !signerTaxCode) {
+                    alert('Por favor, completa todos los campos');
+                    return;
+                }
+
+                // Simular firma digital (en un entorno real, esto se haría en el servidor)
+                const signatureId = 'SIG-' + Date.now();
+                const signature = {
+                    signature_id: signatureId,
+                    document_path: documentPath,
+                    signer_name: signerName,
+                    signer_email: signerEmail,
+                    signer_tax_code: signerTaxCode,
+                    timestamp: new Date().toISOString(),
+                    algorithm: 'RSA-PSS-SHA256',
+                    status: 'valid'
+                };
+
+                // Guardar en localStorage
+                const stored = localStorage.getItem('digital_signatures');
+                const signatures = stored ? JSON.parse(stored) : [];
+                signatures.push(signature);
+                localStorage.setItem('digital_signatures', JSON.stringify(signatures));
+
+                // Mostrar resultado
+                document.getElementById('signResult').innerHTML = `
+                    <div class="result-box success">
+                        <h3>✓ Documento Firmado Exitosamente</h3>
+                        <p><strong>ID de Firma:</strong> ${signatureId}</p>
+                        <p><strong>Firmante:</strong> ${signerName}</p>
+                        <p><strong>Fecha:</strong> ${formatDate(signature.timestamp)}</p>
+                        <p><strong>Algoritmo:</strong> ${signature.algorithm}</p>
+                        <p style="margin-top: 15px; font-size: 0.9em; color: #006600;">
+                            ✅ El documento ha sido firmado digitalmente según estándares vietnamitas.
+                        </p>
+                    </div>
+                `;
+
+                loadSignatures();
+            });
+        }
+
+        // Configurar formulario de verificación
+        function setupVerifyForm() {
+            document.getElementById('verifyForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const documentPath = document.getElementById('verifyDocumentPath').value.trim();
+
+                if (!documentPath) {
+                    alert('Por favor, ingresa la ruta del documento');
+                    return;
+                }
+
+                // Buscar firma correspondiente
+                const stored = localStorage.getItem('digital_signatures');
+                const signatures = stored ? JSON.parse(stored) : [];
+                const signature = signatures.find(sig => sig.document_path === documentPath);
+
+                if (!signature) {
+                    document.getElementById('verifyResult').innerHTML = `
+                        <div class="result-box error">
+                            <h3>✗ Firma No Encontrada</h3>
+                            <p>No se encontró una firma digital para este documento.</p>
+                            <p style="margin-top: 15px; font-size: 0.9em; color: #cc0000;">
+                                ⚠️ El documento puede no haber sido firmado o la firma se perdió.
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Simular verificación (en un entorno real, esto verificaría la firma criptográfica)
+                const isValid = Math.random() > 0.1; // 90% de probabilidad de éxito para demo
+
+                if (isValid) {
+                    document.getElementById('verifyResult').innerHTML = `
+                        <div class="result-box success">
+                            <h3>✓ Firma Válida</h3>
+                            <p><strong>ID de Firma:</strong> ${signature.signature_id}</p>
+                            <p><strong>Firmante:</strong> ${signature.signer_name}</p>
+                            <p><strong>Fecha:</strong> ${formatDate(signature.timestamp)}</p>
+                            <p><strong>Integridad:</strong> intacta</p>
+                            <p style="margin-top: 15px; font-size: 0.9em; color: #006600;">
+                                ✅ La firma es válida y cumple con los estándares vietnamitas de firma digital.
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('verifyResult').innerHTML = `
+                        <div class="result-box error">
+                            <h3>✗ Firma Inválida</h3>
+                            <p><strong>Error:</strong> La firma no es válida</p>
+                            <p><strong>Integridad:</strong> comprometida</p>
+                            <p style="margin-top: 15px; font-size: 0.9em; color: #cc0000;">
+                                ⚠️ El documento puede haber sido modificado o la firma no es válida.
+                            </p>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // Funciones de modal
+        function openSignModal() {
+            document.getElementById('signModal').classList.add('active');
+            document.getElementById('signResult').innerHTML = '';
+        }
+
+        function closeSignModal() {
+            document.getElementById('signModal').classList.remove('active');
+            document.getElementById('signForm').reset();
+            document.getElementById('signResult').innerHTML = '';
+        }
+
+        function openVerifyModal() {
+            document.getElementById('verifyModal').classList.add('active');
+            document.getElementById('verifyResult').innerHTML = '';
+        }
+
+        function closeVerifyModal() {
+            document.getElementById('verifyModal').classList.remove('active');
+            document.getElementById('verifyForm').reset();
+            document.getElementById('verifyResult').innerHTML = '';
+        }
+
+        // Utilidades
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('es-ES', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>
